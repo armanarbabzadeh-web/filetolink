@@ -221,8 +221,42 @@ table.users tbody tr:hover { background: rgba(56,214,245,.06); }
 .viewer .stage { background: #000; display: grid; place-items: center; min-height: 200px; max-height: calc(100vh - 190px); }
 .viewer .stage video, .viewer .stage img { max-width: 100%; max-height: calc(100vh - 190px); display: block; }
 .viewer .stage audio { width: min(520px, 90%); margin: 40px 0; }
-.viewer .stage .ph { width: 100%; aspect-ratio: 16 / 7; display: grid; place-items: center; }
-.viewer .stage .ph svg { width: 70px; height: 70px; color: #fff; }
+.viewer { overflow: auto; }
+.viewer > * { flex: none; }
+.bigtype { width: 100%; min-height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 30px 16px; color: #fff; text-align: center; }
+.bigtype svg { width: 64px; height: 64px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.3)); }
+.bigtype .ext, .thumb .ph .ext { direction: ltr; font-weight: 800; letter-spacing: .06em; background: rgba(0,0,0,.28); border-radius: 8px; }
+.bigtype .ext { font-size: 24px; padding: 6px 14px; }
+.bigtype .tn { font-size: 15px; opacity: .92; }
+.thumb .ph { gap: 6px; align-content: center; }
+.thumb .ph .ext { font-size: 12px; padding: 2px 8px; }
+.ph.t-apk { background: linear-gradient(135deg, #16a34a, #065f46); }
+.ph.t-exe { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
+.ph.t-zip { background: linear-gradient(135deg, #d97706, #92400e); }
+.ph.t-pdf { background: linear-gradient(135deg, #dc2626, #7f1d1d); }
+.ph.t-doc { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+.ph.t-sheet { background: linear-gradient(135deg, #059669, #064e3b); }
+.ph.t-slide { background: linear-gradient(135deg, #ea580c, #9a3412); }
+.ph.t-text { background: linear-gradient(135deg, #475569, #1e293b); }
+.ph.t-code { background: linear-gradient(135deg, #4f46e5, #312e81); }
+.ph.t-sub { background: linear-gradient(135deg, #9333ea, #581c87); }
+.ph.t-book { background: linear-gradient(135deg, #a16207, #713f12); }
+.ph.t-font { background: linear-gradient(135deg, #db2777, #831843); }
+.ph.t-disc { background: linear-gradient(135deg, #64748b, #334155); }
+.ph.t-vpn { background: linear-gradient(135deg, #0d9488, #134e4a); }
+.ph.t-img2 { background: linear-gradient(135deg, #0891b2, #6d28d9); }
+.guide { border-top: 1px solid var(--line); padding: 14px 16px 18px; }
+.guide > summary { cursor: pointer; font-weight: 700; color: var(--cyan); list-style-position: inside; }
+.guide .about { margin: 10px 0 0; color: var(--muted); }
+.plats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+.plat { background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-s); padding: 10px 12px; }
+.plat h4 { margin: 0 0 6px; font-size: 13px; color: var(--cyan); }
+.plat ul, .steps ol { margin: 0; padding-inline-start: 20px; }
+.plat li, .steps li { margin: 3px 0; }
+.steps { margin-top: 12px; background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.3); border-radius: var(--r-s); padding: 10px 12px; }
+.steps b { display: block; margin-bottom: 6px; color: #86efac; }
+.warnbox { margin-top: 10px; background: rgba(255,181,71,.1); border: 1px solid rgba(255,181,71,.35); color: #ffd27a; border-radius: var(--r-s); padding: 8px 12px; font-size: 13px; }
+.guide .more { display: inline-block; margin-top: 10px; color: var(--cyan); font-size: 13px; }
 .viewer .info { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .viewer .info .t { flex: 1 1 260px; min-width: 0; }
 .viewer .info .t b { display: block; word-break: break-word; }
@@ -337,6 +371,26 @@ const ICONS = {
   ext: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  android: '<path d="M5 16V11a7 7 0 0 1 14 0v5z"/><path d="M5 16h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 4.5 9.5 7M16 4.5 14.5 7"/><circle cx="9.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="11.5" r=".6" fill="currentColor"/>',
+  win: '<path d="M3 5.5 10 4.5v7H3zM12 4.2 21 3v8.5h-9zM3 12.5h7v7l-7-1zM12 12.5h9V21l-9-1.2z"/>',
+  box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9M10 4v3.5l2 1 2-1V4"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2"/>',
+  sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+  slides: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M9 12l2-3 2 2 2-3"/>',
+  text: '<path d="M5 6h14M5 10h14M5 14h10M5 18h7"/>',
+  code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+  cc: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.5 2.5 0 1 0 0 3.6M17 10.2a2.5 2.5 0 1 0 0 3.6"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/>',
+  font: '<path d="M5 20 11 4h2l6 16M8 14h8"/>',
+  disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  magnet: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+  q: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
 };
 function icon(name) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -604,6 +658,136 @@ async function delFile(u, f, after) {
   catch (err) { toast(err.message, true); }
 }
 
+// ---------- file types: what a file is and which apps open it (by extension, then by MIME type)
+const PLATS = [['android', 'اندروید'], ['tv', 'تلویزیون اندرویدی'], ['pc', 'کامپیوتر'], ['iphone', 'آیفون']];
+const RISKY = 'این فایل را کاربر فرستاده است. فقط اگر به منبعش اطمینان دارید نصب یا اجرایش کنید.';
+const FTYPES = [
+  { ext: 'apk', name: 'برنامه‌ی اندروید', tone: 'apk', ico: 'android', install: true, warn: RISKY,
+    about: 'فایل نصب برنامه برای گوشی، تبلت و تلویزیون اندرویدی.',
+    apps: { android: ['نصب‌کننده‌ی خود اندروید'], tv: ['Downloader (لینک را وارد کنید)', 'Send Files to TV', 'X-plore File Manager'],
+      pc: ['روی ویندوز نصب نمی‌شود؛ با شبیه‌ساز BlueStacks یا LDPlayer اجرا می‌شود'] },
+    steps: ['دکمه‌ی «دانلود برای نصب» را بزنید.', 'وقتی دانلود تمام شد، از اعلان دانلود یا برنامه‌ی Files فایل را باز کنید.',
+      'اگر اندروید اجازه خواست، «نصب برنامه‌های ناشناس» (Install unknown apps) را برای مرورگر روشن کنید و برگردید.', '«نصب» را بزنید.'] },
+  { ext: 'xapk apks apkm', name: 'برنامه‌ی اندروید (چندتکه)', tone: 'apk', ico: 'android', install: true, warn: RISKY,
+    about: 'برنامه‌ی اندرویدی که از چند فایل APK ساخته شده؛ نصب‌کننده‌ی معمولی اندروید بازش نمی‌کند.',
+    apps: { android: ['SAI (Split APKs Installer)', 'APKPure', 'APKMirror Installer'], pc: ['BlueStacks (فایل را روی پنجره‌اش بکشید)'] },
+    steps: ['فایل را دانلود کنید.', 'برنامه‌ی SAI یا APKPure را باز کنید و از داخل آن همین فایل را انتخاب کنید.', '«نصب» را بزنید.'] },
+  { ext: 'aab', name: 'بسته‌ی انتشار گوگل‌پلی', tone: 'apk', ico: 'android',
+    about: 'فرمت مخصوص انتشار در گوگل‌پلی است و مستقیم روی گوشی نصب نمی‌شود.', apps: { pc: ['bundletool (ابزار گوگل برای ساختن APK از آن)'] } },
+  { ext: 'obb', name: 'داده‌ی بازی اندروید', tone: 'apk', ico: 'android',
+    about: 'داده‌ی همراه یک بازی است، نه خود بازی. بعد از نصب APK بازی، باید در پوشه‌ی Android/obb/‹نام بسته› کپی شود.',
+    apps: { android: ['ZArchiver یا Files برای کپی در پوشه‌ی Android/obb'] } },
+  { ext: 'ipa', name: 'برنامه‌ی آیفون', tone: 'exe', ico: 'box', warn: RISKY,
+    about: 'فایل نصب برنامه‌ی iOS؛ بدون App Store فقط با ابزارهای جانبی نصب می‌شود.', apps: { iphone: ['AltStore', 'TrollStore (فقط برخی نسخه‌های iOS)'], pc: ['Sideloadly (نصب روی آیفون از راه کامپیوتر)'] } },
+  { ext: 'exe msi', name: 'برنامه‌ی ویندوز', tone: 'exe', ico: 'win', warn: RISKY,
+    about: 'فایل اجرا یا نصب برنامه برای ویندوز. روی گوشی و تلویزیون اجرا نمی‌شود.',
+    apps: { pc: ['ویندوز: روی فایل دوبار کلیک کنید'], android: ['اجرا نمی‌شود (Winlator فقط برای بعضی بازی‌ها)'] } },
+  { ext: 'bat cmd ps1 vbs reg', name: 'اسکریپت ویندوز', tone: 'code', ico: 'code', warn: 'این فایل روی ویندوز دستور اجرا می‌کند. قبل از اجرا با Notepad بازش کنید و ببینید چه می‌کند.',
+    about: 'دستورهایی که ویندوز اجرا می‌کند یا تنظیماتی که در رجیستری می‌نویسد.', apps: { pc: ['Notepad', 'Notepad++', 'VS Code'], android: ['QuickEdit (فقط برای خواندن)'] } },
+  { ext: 'jar', name: 'برنامه‌ی جاوا', tone: 'exe', ico: 'code', warn: RISKY, apps: { pc: ['Java (JRE): دوبار کلیک روی فایل'], android: ['J2ME Loader (فقط بازی‌های قدیمی موبایل)'] } },
+  { ext: 'dmg pkg', name: 'نصب‌کننده‌ی مک', tone: 'exe', ico: 'box', warn: RISKY, apps: { pc: ['macOS: دوبار کلیک', 'ویندوز: 7-Zip فقط محتوایش را نشان می‌دهد'] } },
+  { ext: 'deb rpm appimage', name: 'بسته‌ی لینوکس', tone: 'exe', ico: 'box', warn: RISKY, apps: { pc: ['لینوکس: Software Center یا dpkg / rpm؛ فایل AppImage مستقیم اجرا می‌شود'] } },
+  { ext: 'zip rar 7z tar gz tgz bz2 xz zst cab', name: 'فایل فشرده', tone: 'zip', ico: 'box',
+    about: 'چند فایل که در یک فایل جمع و فشرده شده‌اند. اول باید «استخراج» (Extract) شوند. اگر رمز داشت، رمز را فرستنده باید بدهد.',
+    apps: { android: ['ZArchiver', 'RAR', 'Files by Google (فقط ZIP)'], pc: ['WinRAR', '7-Zip', 'خود ویندوز (فقط ZIP)'], iphone: ['Files (فقط ZIP)', 'iZip'] } },
+  { ext: 'iso img', name: 'ایمیج دیسک', tone: 'disc', ico: 'disc', about: 'کپی کامل یک دیسک؛ مثلاً نصب ویندوز یا یک بازی.',
+    apps: { pc: ['ویندوز: راست‌کلیک ← Mount', 'Rufus یا Ventoy برای ساختن فلش بوت', '7-Zip برای دیدن محتوا'], android: ['ZArchiver (فقط دیدن محتوا)'] } },
+  { ext: 'pdf', name: 'سند PDF', tone: 'pdf', ico: 'doc', about: 'سند آماده‌ی چاپ. مرورگر کامپیوتر معمولاً خودش نشانش می‌دهد.',
+    apps: { android: ['Google Drive / PDF Viewer', 'Adobe Acrobat Reader', 'ReadEra'], pc: ['مرورگر (Chrome، Edge)', 'Adobe Acrobat Reader', 'SumatraPDF'], iphone: ['Files', 'Books'] } },
+  { ext: 'doc docx odt rtf', name: 'سند Word', tone: 'doc', ico: 'doc',
+    apps: { android: ['Microsoft Word', 'WPS Office', 'Google Docs'], pc: ['Microsoft Word', 'LibreOffice Writer', 'Google Docs (در مرورگر)'], iphone: ['Microsoft Word', 'Pages'] } },
+  { ext: 'xls xlsx xlsm ods csv', name: 'جدول Excel', tone: 'sheet', ico: 'sheet',
+    apps: { android: ['Microsoft Excel', 'WPS Office', 'Google Sheets'], pc: ['Microsoft Excel', 'LibreOffice Calc', 'Google Sheets (در مرورگر)'], iphone: ['Microsoft Excel', 'Numbers'] } },
+  { ext: 'ppt pptx pps ppsx odp', name: 'ارائه‌ی PowerPoint', tone: 'slide', ico: 'slides',
+    apps: { android: ['Microsoft PowerPoint', 'WPS Office', 'Google Slides'], pc: ['Microsoft PowerPoint', 'LibreOffice Impress'], iphone: ['PowerPoint', 'Keynote'] } },
+  { ext: 'txt log md nfo ini cfg conf', name: 'متن ساده', tone: 'text', ico: 'text',
+    apps: { android: ['QuickEdit', 'Markor', 'هر ویرایشگر متن'], pc: ['Notepad', 'Notepad++', 'VS Code'] } },
+  { ext: 'json xml yaml yml toml', name: 'فایل داده یا تنظیمات', tone: 'code', ico: 'code', apps: { android: ['QuickEdit', 'Acode'], pc: ['VS Code', 'Notepad++'] } },
+  { ext: 'html htm mht mhtml', name: 'صفحه‌ی وب ذخیره‌شده', tone: 'code', ico: 'globe', apps: { android: ['مرورگر', 'HTML Viewer'], pc: ['مرورگر'] } },
+  { ext: 'js ts py java c cpp h cs php go rs kt swift rb sh lua sql', name: 'کد برنامه‌نویسی', tone: 'code', ico: 'code', apps: { android: ['Acode', 'QuickEdit'], pc: ['VS Code', 'Notepad++'] } },
+  { ext: 'srt vtt ass ssa sub idx sup', name: 'زیرنویس', tone: 'sub', ico: 'cc',
+    about: 'متن زیرنویس فیلم. اگر هم‌نام فیلم کنارش باشد، پخش‌کننده خودش آن را بار می‌کند.',
+    apps: { android: ['MX Player', 'VLC', 'Just Player'], tv: ['VLC', 'MX Player'], pc: ['VLC', 'PotPlayer', 'Subtitle Edit (برای ویرایش)'] } },
+  { ext: 'epub mobi azw azw3 fb2 djvu', name: 'کتاب الکترونیکی', tone: 'book', ico: 'book',
+    apps: { android: ['ReadEra', 'Moon+ Reader', 'Google Play Books'], pc: ['Calibre', 'SumatraPDF'], iphone: ['Books'] } },
+  { ext: 'cbz cbr', name: 'کتاب مصور (کمیک)', tone: 'book', ico: 'book', apps: { android: ['ReadEra', 'Perfect Viewer'], pc: ['CDisplayEx', 'SumatraPDF'] } },
+  { ext: 'ttf otf woff woff2', name: 'فونت', tone: 'font', ico: 'font', apps: { pc: ['ویندوز: دوبار کلیک ← Install'], android: ['zFont (فقط بعضی گوشی‌ها)'], iphone: ['iFont'] } },
+  { ext: 'torrent', name: 'فایل تورنت', tone: 'zip', ico: 'magnet', about: 'خود فیلم یا برنامه نیست؛ نشانی دانلود از شبکه‌ی تورنت است.',
+    apps: { android: ['Flud', 'LibreTorrent'], pc: ['qBittorrent', 'uTorrent'] } },
+  { ext: 'psd', name: 'فایل فتوشاپ', tone: 'img2', ico: 'image', apps: { pc: ['Adobe Photoshop', 'Photopea (رایگان، در مرورگر)', 'GIMP'], android: ['Photopea (در مرورگر)'] } },
+  { ext: 'ai eps svg cdr', name: 'طرح برداری', tone: 'img2', ico: 'image', apps: { pc: ['Adobe Illustrator', 'Inkscape', 'CorelDRAW (برای CDR)'], android: ['مرورگر (فقط SVG)'] } },
+  { ext: 'heic heif dng cr2 cr3 nef arw raf orf tif tiff', name: 'عکس با فرمت خاص', tone: 'img2', ico: 'image',
+    about: 'عکس دوربین حرفه‌ای یا آیفون که بیشتر مرورگرها نشانش نمی‌دهند.',
+    apps: { android: ['Google Photos', 'Snapseed', 'Lightroom'], pc: ['Photos ویندوز (با افزونه‌ی HEIF)', 'IrfanView', 'Lightroom'], iphone: ['Photos'] } },
+  { ext: 'mp4 mkv avi mov webm m4v wmv flv ts m2ts mts 3gp mpg mpeg vob', name: 'ویدیو', ico: 'video',
+    about: 'اگر داخل پنل پخش نشد (مثلاً MKV، AVI یا صدای AC3)، با این برنامه‌ها پخش می‌شود.',
+    apps: { android: ['MX Player', 'VLC', 'Just Player'], tv: ['اپ TeleTVShare', 'VLC', 'MX Player'], pc: ['VLC', 'PotPlayer', 'MPC-HC'], iphone: ['VLC', 'Infuse'] } },
+  { ext: 'mp3 m4a aac flac wav ogg oga opus amr wma mid midi', name: 'صوت', ico: 'audio',
+    apps: { android: ['VLC', 'Poweramp', 'Musicolet'], pc: ['VLC', 'AIMP', 'foobar2000'], iphone: ['VLC'] } },
+  { ext: 'jpg jpeg png gif webp bmp avif ico', name: 'تصویر', ico: 'image', apps: { android: ['Google Photos', 'گالری گوشی'], pc: ['Photos ویندوز', 'IrfanView'], iphone: ['Photos'] } },
+  { ext: 'ovpn', name: 'تنظیمات OpenVPN', tone: 'vpn', ico: 'shield',
+    apps: { android: ['OpenVPN Connect', 'OpenVPN for Android'], pc: ['OpenVPN Connect', 'OpenVPN GUI'], iphone: ['OpenVPN Connect'] },
+    steps: ['فایل را دانلود کنید.', 'در OpenVPN Connect گزینه‌ی Import Profile ← File را بزنید و همین فایل را انتخاب کنید.'] },
+  { ext: 'npvt', name: 'کانفیگ NapsternetV', tone: 'vpn', ico: 'shield', apps: { android: ['NapsternetV'], iphone: ['NapsternetV'] } },
+  { ext: 'hc', name: 'کانفیگ HTTP Custom', tone: 'vpn', ico: 'shield', apps: { android: ['HTTP Custom'] } },
+  { ext: 'ehi', name: 'کانفیگ HTTP Injector', tone: 'vpn', ico: 'shield', apps: { android: ['HTTP Injector'] } },
+  { ext: 'vcf', name: 'مخاطب (vCard)', tone: 'text', ico: 'user', apps: { android: ['Contacts گوشی ← Import'], pc: ['Outlook', 'Google Contacts ← Import'], iphone: ['Contacts'] } },
+  { ext: 'ics', name: 'رویداد تقویم', tone: 'text', ico: 'text', apps: { android: ['Google Calendar'], pc: ['Outlook', 'Google Calendar ← Import'], iphone: ['Calendar'] } },
+  { ext: 'kml kmz gpx', name: 'مسیر یا نقشه', tone: 'vpn', ico: 'pin', apps: { android: ['Google Earth', 'OsmAnd', 'Organic Maps'], pc: ['Google Earth Pro'] } },
+  { ext: 'db sqlite sqlite3', name: 'پایگاه داده SQLite', tone: 'code', ico: 'sheet', apps: { pc: ['DB Browser for SQLite'], android: ['SQLite Viewer'] } },
+];
+const BY_EXT = {};
+for (const t of FTYPES) for (const e of t.ext.split(' ')) BY_EXT[e] = t;
+const extOf = (name) => (/\.([A-Za-z0-9]{1,8})$/.exec(name || '') || [])[1]?.toLowerCase() || '';
+function ftype(f) {
+  const ext = extOf(f.name);
+  if (BY_EXT[ext]) return { ...BY_EXT[ext], ext };
+  const major = String(f.mime || '').split('/')[0];
+  const kind = KIND[f.kind] ? f.kind : 'file';
+  if (kind !== 'file') return { ...FTYPES.find((t) => t.name === KIND[kind]), ext };
+  if (major === 'text') return { ...BY_EXT.txt, ext };
+  return { name: ext ? 'نوع ناشناخته' : 'فایل بدون پسوند', tone: '', ico: 'q', ext, unknown: true,
+    about: ext ? `پسوند ${ext.toUpperCase()} را نمی‌شناسم. این راه‌ها معمولاً کمک می‌کنند:` : 'اسم فایل پسوند ندارد، پس نوعش معلوم نیست. این راه‌ها معمولاً کمک می‌کنند:',
+    apps: { android: ['«باز کردن با برنامه‌ی دیگر» را بزنید تا اندروید برنامه‌های مناسب را پیشنهاد کند', 'ZArchiver (اگر فشرده باشد)'],
+      pc: ['7-Zip (خیلی از فرمت‌ها را باز می‌کند)', 'Notepad++ (برای دیدن محتوای متنی)'] } };
+}
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+// Android's "open with" chooser for a web link. Only a plain MIME type goes into the intent.
+function intentUrl(url, mime) {
+  try {
+    const u = new URL(url);
+    const type = /^[a-z0-9.+-]+\/[a-z0-9.+*-]+$/i.test(mime || '') ? mime : '*/*';
+    return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(':', '')};action=android.intent.action.VIEW;type=${type};S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  } catch { return null; }
+}
+// The type Android uses to pick apps: the stored one unless it is the generic "binary data".
+const EXT_MIME = { pdf: 'application/pdf', epub: 'application/epub+zip', zip: 'application/zip', rar: 'application/vnd.rar', '7z': 'application/x-7z-compressed',
+  txt: 'text/plain', srt: 'application/x-subrip', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ppt: 'application/vnd.ms-powerpoint',
+  torrent: 'application/x-bittorrent', vcf: 'text/x-vcard', ics: 'text/calendar', ovpn: 'application/x-openvpn-profile' };
+function openMime(f, t, kind) {
+  if (f.mime && !/octet-stream|^application\/x-download/i.test(f.mime)) return f.mime;
+  if (EXT_MIME[t.ext]) return EXT_MIME[t.ext];
+  return kind !== 'file' ? kind + '/*' : '*/*';
+}
+async function copyLink(url) {
+  try { await navigator.clipboard.writeText(url); toast('لینک کپی شد'); }
+  catch { toast('کپی نشد؛ لینک را از دکمه‌ی «باز کردن» بردارید', true); }
+}
+function guideBox(t, open) {
+  const plats = PLATS.filter(([k]) => t.apps?.[k]?.length).map(([k, title]) =>
+    h('div', { class: 'plat' }, h('h4', {}, title), h('ul', {}, ...t.apps[k].map((a) => h('li', {}, a)))));
+  return h('details', { class: 'guide', open },
+    h('summary', {}, `${t.name}${t.ext ? ` (${t.ext.toUpperCase()})` : ''}: با چه برنامه‌هایی باز می‌شود؟`),
+    t.about ? h('p', { class: 'about' }, t.about) : null,
+    plats.length ? h('div', { class: 'plats' }, ...plats) : null,
+    t.steps ? h('div', { class: 'steps' }, h('b', {}, t.install ? 'نصب روی گوشی اندرویدی' : 'روش کار'), h('ol', {}, ...t.steps.map((s) => h('li', {}, s)))) : null,
+    t.warn ? h('div', { class: 'warnbox' }, '⚠️ ', t.warn) : null,
+    t.unknown && t.ext ? h('a', { class: 'more', href: `https://fileinfo.com/extension/${encodeURIComponent(t.ext)}`, target: '_blank', rel: 'noopener noreferrer' },
+      `درباره‌ی پسوند ${t.ext.toUpperCase()} در FileInfo ↗`) : null);
+}
+
 // "Film part 5.mp4" -> ["Film part 5", "MP4"]: the extension goes on the picture, so names read cleanly in RTL.
 function splitName(name) {
   const m = /^(.+)\.([A-Za-z0-9]{1,5})$/.exec(name || '');
@@ -612,7 +796,10 @@ function splitName(name) {
 function thumbBox(f) {
   const kind = KIND[f.kind] ? f.kind : 'file';
   const src = f.thumb || (kind === 'image' ? f.url : null);
-  const ph = h('div', { class: 'ph ' + kind }, icon(kind));
+  const t = ftype(f);
+  const ph = kind === 'file'
+    ? h('div', { class: 'ph file' + (t.tone ? ' t-' + t.tone : '') }, icon(t.ico || 'file'), t.ext ? h('b', { class: 'ext' }, t.ext.toUpperCase()) : null)
+    : h('div', { class: 'ph ' + kind }, icon(kind));
   if (!src) return [ph];
   const img = h('img', { alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', src });
   img.addEventListener('error', () => img.replaceWith(ph));
@@ -640,19 +827,37 @@ function fileCard(u, f) {
 
 function viewFile(u, f) {
   const kind = KIND[f.kind] ? f.kind : 'file';
+  const t = ftype(f);
+  const media = f.url && kind !== 'file';
+  const tile = () => h('div', { class: 'ph bigtype ' + kind + (t.tone ? ' t-' + t.tone : '') }, icon(t.ico || kind),
+    t.ext ? h('b', { class: 'ext' }, t.ext.toUpperCase()) : null, h('span', { class: 'tn' }, t.name));
   let stage;
-  if (f.url && kind === 'video') stage = h('video', { src: f.url, controls: true, autoplay: true, playsinline: true, preload: 'metadata', poster: f.thumb || null });
-  else if (f.url && kind === 'image') stage = h('img', { src: f.url, alt: f.name, referrerpolicy: 'no-referrer' });
-  else if (f.url && kind === 'audio') stage = h('audio', { src: f.url, controls: true, autoplay: true });
-  else stage = h('div', { class: 'ph ' + kind }, icon(kind));
-  const meta = [size(f.size), KIND[kind], f.width && f.height ? `${fa(f.width)}×${fa(f.height)}` : null, f.duration ? dur(f.duration) : null, date(f.created_at, true), STORAGE[f.storage]].filter(Boolean).join(' · ');
+  if (media && kind === 'video') stage = h('video', { src: f.url, controls: true, autoplay: true, playsinline: true, preload: 'metadata', poster: f.thumb || null });
+  else if (media && kind === 'image') stage = h('img', { src: f.url, alt: f.name, referrerpolicy: 'no-referrer' });
+  else if (media && kind === 'audio') stage = h('audio', { src: f.url, controls: true, autoplay: true });
+  else stage = tile();
+  const guide = guideBox(t, !media);
+  // The browser cannot play or show this one (MKV, AVI, HEIC...): say so and open the apps list.
+  if (media) stage.addEventListener('error', () => {
+    stage.replaceWith(tile()); guide.open = true;
+    toast(`مرورگر این ${KIND[kind]} را نشان نمی‌دهد؛ برنامه‌های مناسب پایین صفحه آمده‌اند`);
+  });
+  const meta = [size(f.size), t.name, f.width && f.height ? `${fa(f.width)}×${fa(f.height)}` : null, f.duration ? dur(f.duration) : null, date(f.created_at, true), STORAGE[f.storage]].filter(Boolean).join(' · ');
+  const intent = f.url && IS_ANDROID && !t.install ? intentUrl(f.url, openMime(f, t, kind)) : null;
+  const main = !f.url ? null
+    : t.install ? h('a', { class: 'btn primary', href: f.url, rel: 'noopener noreferrer' }, icon('dl'), IS_ANDROID ? 'دانلود برای نصب' : 'دانلود')
+    : media ? h('a', { class: 'btn', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, icon('ext'), 'باز کردن در تب جدید')
+    : h('a', { class: 'btn primary', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, icon('dl'), 'باز کردن / دانلود');
   const close = modal(h('div', { class: 'viewer', role: 'dialog', 'aria-modal': 'true' },
     h('div', { class: 'stage' }, stage),
     h('div', { class: 'info' },
       h('div', { class: 't' }, h('b', { dir: 'auto' }, f.name), h('span', { class: 'faint' }, meta)),
-      f.url ? h('a', { class: 'btn', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, icon('ext'), 'باز کردن') : null,
+      main,
+      intent ? h('a', { class: 'btn', href: intent }, icon('share'), 'باز کردن با برنامه‌ی دیگر') : null,
+      f.url ? h('button', { class: 'btn', onclick: () => copyLink(f.url) }, icon('copy'), 'کپی لینک') : null,
       h('button', { class: 'btn danger', onclick: () => delFile(u, f, () => close()) }, icon('trash'), 'حذف'),
-      h('button', { class: 'btn', onclick: () => close() }, icon('x'), 'بستن'))),
+      h('button', { class: 'btn', onclick: () => close() }, icon('x'), 'بستن')),
+    guide),
     () => { if (stage.pause) stage.pause(); });
 }
 
