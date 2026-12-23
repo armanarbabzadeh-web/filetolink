@@ -1356,9 +1356,7 @@ export class Store extends DurableObject {
   async ownLink(f, kind) {
     const name = encodeURIComponent(cleanName(f.name));
     const path = kind === 't' ? `/t/${f.id}` : `/${kind}/${f.id}/${name}`;
-    // Every second preview keeps the own domain: the server's log then shows which of the two names the TV's network lets through.
-    const base = kind === 't' && !this.meta('own_down') && f.id.charCodeAt(0) % 2 ? this.env.VPS_PUBLIC : this.ownDomain();
-    return `${base}${path}?sig=${await this.linkSig(kind, f.id)}${base === this.ownDomain() ? '' : '&p=1'}`; // p=1: not the TV's cached copy
+    return `${this.ownDomain()}${path}?sig=${await this.linkSig(kind, f.id)}`;
   }
 
   async serveVps(f) {
@@ -2444,7 +2442,7 @@ export class Store extends DurableObject {
     try { if (this.budget() > 4) await this.helperWatch(); } catch (e) { console.log('helper watch failed', e.stack || e); }
     try {
       // the owner's own domain was set or changed: rewrite his TV list right away
-      const dom = (this.ownDomain() || '') + '|cap'; // bump the suffix to force one rewrite of the owner's TV list
+      const dom = (this.ownDomain() || '') + '|cap2'; // bump the suffix to force one rewrite of the owner's TV list
       if ((this.meta('own_domain') || '') !== dom && this.budget() > 6) {
         const before = this.meta('own_domain');
         await this.writeManifest(Number(this.env.OWNER_ID));
