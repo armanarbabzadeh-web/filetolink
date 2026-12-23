@@ -443,6 +443,9 @@ async def start_file_server():
 
 async def tunnel_host():
     try:
+        async with http.get(TUNNEL_METRICS + "/ready", timeout=ClientTimeout(total=3)) as r:
+            if r.status != 200:  # no live connection to Cloudflare
+                return ""
         async with http.get(TUNNEL_METRICS + "/quicktunnel", timeout=ClientTimeout(total=3)) as r:
             return (await r.json(content_type=None)).get("hostname") or ""
     except Exception:
