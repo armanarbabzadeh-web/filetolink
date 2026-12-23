@@ -8,6 +8,7 @@
 #    signature made by the TeleTVShare Worker. /panel goes to the owner's web panel on 127.0.0.1:8091
 #    (vps-panel-setup.sh). Anything else gets 404.
 #  - opens 443/tcp in ufw (the only firewall change)
+# Domain behind Cloudflare (orange cloud)? Then run vps-cert-setup.sh too, or the certificate can't renew.
 # Undo: systemctl disable --now caddy; ufw delete allow 443/tcp
 set -e
 DOMAIN="$1"
