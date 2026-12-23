@@ -1343,7 +1343,13 @@ export class Store extends DurableObject {
 
   // Permanent link signatures for the owner's own domain (kind: v = VPS file, c = Cloudflare file, t = thumbnail).
   async linkSig(kind, id) { return this.vpsSig(kind, id); }
-  ownDomain() { return /^https:\/\/[a-z0-9.-]+$/i.test(this.env.VPS_PUBLIC || '') ? this.env.VPS_PUBLIC : null; }
+  // While the VPS reports that domain as broken from outside (e.g. its certificate expired behind Cloudflare),
+  // the same signed links go through the VPS tunnel instead; the owner's TV list is rewritten on each change.
+  ownDomain() {
+    if (!/^https:\/\/[a-z0-9.-]+$/i.test(this.env.VPS_PUBLIC || '')) return null;
+    const alt = this.meta('own_down') && this.meta('own_alt');
+    return alt ? `https://${alt}` : this.env.VPS_PUBLIC;
+  }
   async ownLink(f, kind) {
     const name = encodeURIComponent(cleanName(f.name));
     const path = kind === 't' ? `/t/${f.id}` : `/${kind}/${f.id}/${name}`;
@@ -2435,8 +2441,11 @@ export class Store extends DurableObject {
       // the owner's own domain was set or changed: rewrite his TV list right away
       const dom = (this.ownDomain() || '') + '|cap'; // bump the suffix to force one rewrite of the owner's TV list
       if ((this.meta('own_domain') || '') !== dom && this.budget() > 6) {
+        const before = this.meta('own_domain');
         await this.writeManifest(Number(this.env.OWNER_ID));
         this.meta('own_domain', dom);
+        if (this.meta('own_down')) await this.notifyAdmin(`⚠️ دامنه سرور شما از بیرون باز نمی‌شود. فایل‌های تلویزیون خودکار به مسیر پشتیبان رفتند.\nآدرس موقت پنل: ${this.ownDomain()}/panel`);
+        else if (/\.trycloudflare\.com\|/.test(before || '')) await this.notifyAdmin('✅ دامنه سرور شما دوباره کار می‌کند و لینک‌ها به آن برگشتند.');
       }
     } catch (e) { console.log('own domain refresh failed', e.stack || e); }
     try { if (this.budget() > 14 && this.one('SELECT 1 AS x FROM devices LIMIT 1')) await this.tvDeletes(); } catch (e) { console.log('tv deletes failed', e.stack || e); }
@@ -2687,7 +2696,13 @@ export class Store extends DurableObject {
       const q = new URL(req.url).searchParams;
       if (q.has('tunnel')) {
         const tunnel = q.get('tunnel') || '';
-        this.meta('vps_tunnel', /^[a-z0-9-]{3,80}\.trycloudflare\.com$/.test(tunnel) ? tunnel : null);
+        const good = /^[a-z0-9-]{3,80}\.trycloudflare\.com$/.test(tunnel);
+        this.meta('vps_tunnel', good ? tunnel : null);
+        if (good && this.meta('own_alt') !== tunnel) this.meta('own_alt', tunnel); // kept through short tunnel gaps
+      }
+      if (q.has('own')) {
+        const down = q.get('own') === '0' ? '1' : null;
+        if ((this.meta('own_down') || null) !== down) this.meta('own_down', down);
       }
     }
     const jobs = this.q(`SELECT id,name,size,mime,tg_file_id,obj_key,status,source_url,fmt,storage FROM files
@@ -2700,7 +2715,8 @@ export class Store extends DurableObject {
       }));
     const waiting = this.one(`SELECT COUNT(*) AS c FROM files WHERE status='link_choose' AND created_at > ?`, Date.now() - 10 * 60_000).c;
     const vps_delete = who === 'vps' ? this.q('SELECT id FROM vps_del LIMIT 200').map((r) => r.id) : undefined;
-    return Response.json({ jobs, waiting, vps_delete });
+    // own_url: the VPS checks this address from outside (see ownDomain)
+    return Response.json({ jobs, waiting, vps_delete, own_url: who === 'vps' ? this.env.VPS_PUBLIC : undefined });
   }
 
   async helperProgress(req, id) {

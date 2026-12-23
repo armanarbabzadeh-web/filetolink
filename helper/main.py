@@ -449,6 +449,30 @@ async def tunnel_host():
         return ""
 
 
+own_state = {"url": "", "ok": None, "streak": 0, "next": 0.0}
+
+
+async def own_domain_check():
+    """Is the owner's domain reachable from outside, through Cloudflare? Three checks in a row (one a minute)
+    must agree before the answer changes. Returns "", "1" or "0". Never logs the domain."""
+    st = own_state
+    if not st["url"]:
+        return ""
+    if time.time() >= st["next"]:
+        st["next"] = time.time() + 60
+        good = False
+        try:  # a wrong signature must be refused by our own file server: that proves the whole path works
+            async with http.get(st["url"] + "/v/AAAAAAAAAAAAAAAA/x.mp4?sig=0", timeout=ClientTimeout(total=15)) as r:
+                good = r.status == 403 and (await r.text()).strip() == "bad link"
+        except Exception:
+            pass
+        st["streak"] = 0 if good == st["ok"] else st["streak"] + 1
+        if st["streak"] >= 3 or (st["ok"] is None and good):
+            st["ok"], st["streak"] = good, 0
+            log.info("own domain is %s", "up" if good else "DOWN - links use the tunnel")
+    return "" if st["ok"] is None else "1" if st["ok"] else "0"
+
+
 async def vps_deletes(ids):
     done = []
     for jid in ids:
@@ -507,7 +531,10 @@ async def serve():
                     running.pop(jid)
                 host = await tunnel_host() if VPS_STORE else ""
                 # with VPS storage: always say whether the tunnel is up (empty = down, so the Worker stops offering it)
-                data = await call("GET", "/helper/jobs" + (f"?tunnel={host}" if VPS_STORE else ""), tries=2)
+                own = await own_domain_check() if VPS_STORE else ""
+                data = await call("GET", "/helper/jobs" + (f"?tunnel={host}" + (f"&own={own}" if own else "") if VPS_STORE else ""), tries=2)
+                if isinstance(data, dict):
+                    own_state["url"] = data.get("own_url") or ""
                 jobs = data.get("jobs", []) if isinstance(data, dict) else []
                 if VPS_STORE and isinstance(data, dict) and data.get("vps_delete"):
                     await vps_deletes(data["vps_delete"])
